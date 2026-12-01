@@ -27,6 +27,8 @@ Aplicativo para macOS da **Impera Services** que organiza o trabalho em várias 
 - **Tarefas agendadas:** planeje tarefas para outros dias, com horário opcional. Na data definida, a tarefa entra automaticamente na fila, com notificação.
 - **Aviso de 1 minuto** antes do fim de cada rodada.
 - **Concluídas e arquivadas:** as tarefas concluídas vão para o **Histórico**, com o tempo total dedicado a cada uma; as arquivadas ficam guardadas para uso posterior.
+- **Notas:** área de anotações no estilo do Obsidian, com editor Markdown visual (títulos, negrito, itálico, destaque, listas, checklists clicáveis, citações e código), barra de formatação, pastas e subpastas, tags, notas fixadas, busca em todo o conteúdo, links entre notas com `[[Nome da nota]]`, seção "Mencionada em", modelos prontos (ficha de cliente, ata de reunião e checklist), exportação em Markdown e lixeira com 5 dias de retenção.
+- **Notas vinculadas a tarefas:** vincule a ficha de um cliente às tarefas relacionadas e acesse-a diretamente pelo cartão da tarefa.
 - **Tags:** crie tags com cores, classifique as tarefas e encontre-as rapidamente pela tela de Tags, com busca por título ou anotação.
 - **Lixeira:** as tarefas excluídas permanecem na Lixeira por 5 dias e podem ser recuperadas nesse período. Depois disso, são excluídas definitivamente.
 - **Barra de menus:** o tempo restante permanece visível na barra de menus. Fechar a janela não interrompe o cronômetro.
@@ -43,6 +45,12 @@ Aplicativo para macOS da **Impera Services** que organiza o trabalho em várias 
 | ⌘ E | Editar a tarefa atual |
 | ⌘ . | Silenciar o alarme |
 | ⌘ , | Configurações |
+| ⌘ 1 / ⌘ 2 / ⌘ 3 | Tarefas / Notas / Tags |
+| ⌘ N | Nova nota |
+| ⌥ ⌘ N | Nova ficha de cliente |
+| ⌘ B / ⌘ I | Negrito / itálico (no editor de notas) |
+| ⌘ K | Link para outra nota |
+| ⇧ ⌘ L | Checklist |
 
 ## Instalação
 
