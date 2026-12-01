@@ -34,19 +34,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 struct MultitarefaApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = TaskStore()
+    @StateObject private var notes = NotesStore()
 
     var body: some Scene {
         Window("Multitarefa", id: "main") {
             ContentView()
                 .environmentObject(store)
-                .frame(minWidth: 740, minHeight: 680)
+                .environmentObject(notes)
+                .frame(minWidth: 900, minHeight: 680)
         }
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 780, height: 880)
+        .defaultSize(width: 1040, height: 880)
         .commands {
             CommandGroup(replacing: .appSettings) {
                 Button("Configurações…") { store.showSettings = true }
                     .keyboardShortcut(",", modifiers: .command)
+            }
+            CommandGroup(replacing: .newItem) {
+                Button("Nova nota") {
+                    store.page = .notes
+                    notes.create()
+                }
+                .keyboardShortcut("n", modifiers: .command)
+                Button("Nova ficha de cliente") {
+                    store.page = .notes
+                    notes.create(template: .client)
+                }
+                .keyboardShortcut("n", modifiers: [.command, .option])
+            }
+            CommandMenu("Ir") {
+                Button("Tarefas") { store.page = .tasks }
+                    .keyboardShortcut("1", modifiers: .command)
+                Button("Notas") { store.page = .notes }
+                    .keyboardShortcut("2", modifiers: .command)
+                Button("Tags") { store.page = .tags }
+                    .keyboardShortcut("3", modifiers: .command)
             }
             CommandMenu("Tarefas") {
                 Button("Iniciar ou pausar") { store.toggleRunning() }
@@ -67,6 +89,7 @@ struct MultitarefaApp: App {
         MenuBarExtra {
             MenuBarContent()
                 .environmentObject(store)
+                .environmentObject(notes)
         } label: {
             MenuBarLabel(store: store)
         }

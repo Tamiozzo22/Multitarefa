@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 enum Page {
-    case tasks, tags
+    case tasks, tags, notes
 }
 
 /// Toda a lógica do app. A tarefa atual é sempre a primeira da fila.

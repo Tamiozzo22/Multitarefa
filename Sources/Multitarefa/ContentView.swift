@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 enum Tab: String, CaseIterable, Identifiable {
@@ -17,6 +18,7 @@ enum Tab: String, CaseIterable, Identifiable {
 
 struct ContentView: View {
     @EnvironmentObject var store: TaskStore
+    @EnvironmentObject var notes: NotesStore
     @ObservedObject private var updater = Updater.shared
     @State private var tab: Tab = .queue
 
@@ -50,6 +52,8 @@ struct ContentView: View {
                     .scrollIndicators(.visible)
                 case .tags:
                     TagsView()
+                case .notes:
+                    NotesView()
                 }
             }
         }
@@ -57,6 +61,10 @@ struct ContentView: View {
         .sheet(item: $store.editing) { target in
             EditTaskView(taskID: target.id)
                 .environmentObject(store)
+                .environmentObject(notes)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            notes.saveNow()
         }
         .sheet(isPresented: $store.showSettings) {
             SettingsView()
@@ -77,7 +85,7 @@ struct TopBar: View {
             Rectangle()
                 .fill(Theme.hairline)
                 .frame(width: 1, height: 22)
-            Text(store.page == .tags ? "Tags" : "Multitarefa")
+            Text(store.page == .tags ? "Tags" : (store.page == .notes ? "Notas" : "Multitarefa"))
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
@@ -92,17 +100,9 @@ struct TopBar: View {
                         }
                         .glassButton(prominent: true)
                     }
-                    Button {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                            store.page = store.page == .tags ? .tasks : .tags
-                        }
-                    } label: {
-                        Image(systemName: store.page == .tags ? "checklist" : "tag")
-                            .font(.system(size: 14, weight: .medium))
-                            .frame(width: 18, height: 18)
-                    }
-                    .glassButton(prominent: store.page == .tags)
-                    .help(store.page == .tags ? "Voltar para as tarefas" : "Tags")
+                    PageButton(page: .tasks, icon: "checklist", help: "Tarefas")
+                    PageButton(page: .notes, icon: "note.text", help: "Notas")
+                    PageButton(page: .tags, icon: "tag", help: "Tags")
 
                     Button {
                         store.showSettings = true
@@ -120,6 +120,62 @@ struct TopBar: View {
         .padding(.trailing, 8)
         .padding(.vertical, 8)
         .glassCard(cornerRadius: 26)
+    }
+}
+
+struct PageButton: View {
+    @EnvironmentObject var store: TaskStore
+    let page: Page
+    let icon: String
+    let help: String
+
+    var body: some View {
+        Button {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { store.page = page }
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .medium))
+                .frame(width: 18, height: 18)
+        }
+        .glassButton(prominent: store.page == page)
+        .help(help)
+    }
+}
+
+/// Atalhos para as notas vinculadas a uma tarefa.
+struct LinkedNotesLine: View {
+    @EnvironmentObject var notes: NotesStore
+    @EnvironmentObject var store: TaskStore
+    let taskID: UUID
+
+    var body: some View {
+        let linked = notes.notes(linkedTo: taskID)
+        if !linked.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(linked) { note in
+                    Button {
+                        store.editing = nil
+                        store.page = .notes
+                        notes.select(note.id)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "note.text")
+                                .font(.system(size: 10))
+                            Text(note.title)
+                                .font(.system(size: 11, weight: .semibold))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(Theme.yellowSoft)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.06), in: Capsule())
+                        .overlay(Capsule().strokeBorder(Theme.yellow.opacity(0.3), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Abrir a nota")
+                }
+            }
+        }
     }
 }
 
@@ -158,6 +214,8 @@ struct HeroCard: View {
                                     ForEach(tags) { TagChip(tag: $0, small: true) }
                                 }
                             }
+
+                            LinkedNotesLine(taskID: c.id)
 
                             if let note = c.latestNote {
                                 LastStopNote(note: note)

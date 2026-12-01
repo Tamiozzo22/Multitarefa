@@ -3,6 +3,7 @@ import SwiftUI
 /// Edição de uma tarefa. As mudanças valem na hora, mesmo com o timer rodando.
 struct EditTaskView: View {
     @EnvironmentObject var store: TaskStore
+    @EnvironmentObject var notes: NotesStore
     @Environment(\.dismiss) private var dismiss
     let taskID: UUID
 
@@ -47,6 +48,53 @@ struct EditTaskView: View {
                             }
                             .padding(14)
                             .glassCard(cornerRadius: 16)
+                        }
+
+                        section("Notas vinculadas") {
+                            VStack(alignment: .leading, spacing: 10) {
+                                let linked = notes.notes(linkedTo: taskID)
+                                if linked.isEmpty {
+                                    Text("Nenhuma nota vinculada. Vincule a ficha do cliente ou crie uma nota para esta tarefa.")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Theme.textMuted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                } else {
+                                    LinkedNotesLine(taskID: taskID)
+                                }
+                                HStack(spacing: 8) {
+                                    Button {
+                                        let n = notes.create(body: "# \(task.title)\n\n", linkedTask: taskID)
+                                        dismiss()
+                                        store.page = .notes
+                                        notes.select(n.id)
+                                    } label: {
+                                        Label("Criar nota vinculada", systemImage: "square.and.pencil")
+                                    }
+                                    .glassButton(prominent: true)
+
+                                    Menu {
+                                        if notes.notes.isEmpty {
+                                            Text("Nenhuma nota criada ainda")
+                                        }
+                                        ForEach(notes.notes(for: .all, search: "")) { n in
+                                            Button {
+                                                notes.toggleTaskLink(n.id, taskID)
+                                            } label: {
+                                                if n.linkedTaskIDs.contains(taskID) {
+                                                    Label(n.title, systemImage: "checkmark")
+                                                } else {
+                                                    Text(n.title)
+                                                }
+                                            }
+                                        }
+                                    } label: {
+                                        Label("Vincular nota existente", systemImage: "link")
+                                    }
+                                    .menuStyle(.button)
+                                    .glassButton()
+                                    .fixedSize()
+                                }
+                            }
                         }
 
                         section("Tags") {
