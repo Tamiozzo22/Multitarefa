@@ -31,6 +31,7 @@ Aplicativo para macOS da **Impera Services** que organiza o trabalho em várias 
 - **Notas vinculadas a tarefas:** vincule a ficha de um cliente às tarefas relacionadas e acesse-a diretamente pelo cartão da tarefa.
 - **Tags:** crie tags com cores, classifique as tarefas e encontre-as rapidamente pela tela de Tags, com busca por título ou anotação.
 - **Lixeira:** as tarefas excluídas permanecem na Lixeira por 5 dias e podem ser recuperadas nesse período. Depois disso, são excluídas definitivamente.
+- **Aparência personalizável:** nove temas prontos, botão "Surpreenda-me", troca automática diária de tema e ajustes de cor de destaque, cor e estilo do fundo (manchas, gradiente, malha de cores, aurora animada ou sólido), texturas (granulado, pontos, grade, linhas e linho), tipo de vidro, arredondamento dos cantos e fonte.
 - **Barra de menus:** o tempo restante permanece visível na barra de menus. Fechar a janela não interrompe o cronômetro.
 - **Atualização automática:** em Configurações (⚙ ou ⌘,), o botão **Buscar atualização** baixa e instala a versão mais recente publicada no GitHub.
 - **Salvamento automático** em `~/Library/Application Support/Multitarefa/`.
