@@ -75,7 +75,7 @@ enum MarkdownStyler {
     static var baseFont: NSFont { NSFont.systemFont(ofSize: baseSize) }
     static let textColor = NSColor(white: 0.92, alpha: 1)
     static let mutedColor = NSColor(white: 1, alpha: 0.32)
-    static let accent = NSColor(red: 0.851, green: 0.604, blue: 0.169, alpha: 1)
+    static var accent: NSColor { Appearance.shared.settings.accent.nsColor }
 
     static var baseAttributes: [NSAttributedString.Key: Any] {
         let p = NSMutableParagraphStyle()

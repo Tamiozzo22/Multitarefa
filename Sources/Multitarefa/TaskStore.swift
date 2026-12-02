@@ -34,6 +34,7 @@ final class TaskStore: ObservableObject {
     @Published var editing: EditTarget?
     @Published var showSettings = false
     @Published var page: Page = .tasks
+    @Published var tab: Tab = .queue
 
     private var timer: Timer?
     private var alarmTimer: Timer?

@@ -2,10 +2,13 @@ import AppKit
 import SwiftUI
 
 enum Theme {
-    /// Âmbar fosco (cor principal).
-    static let yellow = Color(red: 0.851, green: 0.604, blue: 0.169)
-    static let yellowSoft = Color(red: 0.93, green: 0.79, blue: 0.55)
-    static let background = Color(red: 0.047, green: 0.043, blue: 0.04)
+    /// Cor de destaque escolhida na Aparência.
+    static var yellow: Color { Appearance.shared.accent }
+    static var yellowSoft: Color { Appearance.shared.accentSoft }
+    static var background: Color { Appearance.shared.base }
+    /// Cor do texto sobre a cor de destaque.
+    static var onAccent: Color { Appearance.shared.onAccent }
+    static var cornerScale: CGFloat { CGFloat(Appearance.shared.settings.cornerScale) }
     static let danger = Color(red: 0.93, green: 0.42, blue: 0.36)
     static let textSecondary = Color.white.opacity(0.62)
     static let textMuted = Color.white.opacity(0.4)
@@ -14,27 +17,84 @@ enum Theme {
 
 /// Fundo escuro com brilhos amarelos suaves (dá profundidade para o vidro).
 struct AppBackground: View {
+    @ObservedObject private var appearance = Appearance.shared
+
     var body: some View {
+        let s = appearance.settings
         ZStack {
-            Theme.background
-            // Manchas suaves de cor: dão o que o vidro refratar, sem brilho de neon.
-            Circle()
-                .fill(Theme.yellow.opacity(0.16))
-                .frame(width: 520, height: 520)
-                .blur(radius: 140)
-                .offset(x: -260, y: -300)
-            Circle()
-                .fill(Color(red: 0.45, green: 0.32, blue: 0.2).opacity(0.22))
-                .frame(width: 460, height: 460)
-                .blur(radius: 150)
-                .offset(x: 280, y: 320)
-            Circle()
-                .fill(Color(red: 0.2, green: 0.24, blue: 0.32).opacity(0.18))
-                .frame(width: 380, height: 380)
-                .blur(radius: 130)
-                .offset(x: 260, y: -220)
+            s.base.color
+            switch s.background {
+            case .blobs: BlobsBackground(settings: s, animated: false)
+            case .aurora: BlobsBackground(settings: s, animated: true)
+            case .gradient:
+                LinearGradient(colors: [s.base.mix(s.accent, 0.2).color, s.base.color, s.base.mix(.black, 0.5).color],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            case .mesh: MeshBackground(settings: s)
+            case .solid: EmptyView()
+            }
+            TextureOverlay(style: s.texture, intensity: s.textureIntensity)
         }
         .ignoresSafeArea()
+    }
+}
+
+struct BlobsBackground: View {
+    let settings: ThemeSettings
+    let animated: Bool
+
+    var body: some View {
+        if animated {
+            TimelineView(.animation(minimumInterval: 1.0 / 20)) { ctx in
+                blobs(t: ctx.date.timeIntervalSinceReferenceDate)
+            }
+        } else {
+            blobs(t: 0)
+        }
+    }
+
+    private func blobs(t: Double) -> some View {
+        let a = settings.accent
+        let warm = a.mix(RGB(0.45, 0.3, 0.2), 0.5)
+        let cool = a.mix(RGB(0.2, 0.26, 0.4), 0.65)
+        let k = animated ? 1.0 : 0.0
+        return ZStack {
+            Circle()
+                .fill(a.color.opacity(animated ? 0.22 : 0.16))
+                .frame(width: 520, height: 520)
+                .blur(radius: 140)
+                .offset(x: -260 + k * 120 * sin(t / 7), y: -300 + k * 90 * cos(t / 9))
+            Circle()
+                .fill(warm.color.opacity(0.22))
+                .frame(width: 460, height: 460)
+                .blur(radius: 150)
+                .offset(x: 280 + k * 110 * cos(t / 8), y: 320 + k * 100 * sin(t / 11))
+            Circle()
+                .fill(cool.color.opacity(animated ? 0.26 : 0.18))
+                .frame(width: 380, height: 380)
+                .blur(radius: 130)
+                .offset(x: 260 + k * 140 * sin(t / 10), y: -220 + k * 120 * cos(t / 6))
+        }
+    }
+}
+
+struct MeshBackground: View {
+    let settings: ThemeSettings
+
+    var body: some View {
+        let b = settings.base
+        let a = settings.accent
+        if #available(macOS 15.0, *) {
+            MeshGradient(
+                width: 3, height: 3,
+                points: [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.62, 0.42], [1, 0.5], [0, 1], [0.45, 1], [1, 1]],
+                colors: [
+                    b.mix(a, 0.28).color, b.color, b.mix(a, 0.12).color,
+                    b.color, b.mix(a, 0.18).color, b.mix(.black, 0.4).color,
+                    b.mix(a, 0.1).color, b.mix(.black, 0.3).color, b.mix(a, 0.24).color,
+                ])
+        } else {
+            LinearGradient(colors: [b.mix(a, 0.2).color, b.color], startPoint: .top, endPoint: .bottom)
+        }
     }
 }
 
@@ -42,18 +102,8 @@ struct AppBackground: View {
 
 extension View {
     /// Cartão de vidro. Usa o Liquid Glass nativo no macOS 26+.
-    @ViewBuilder
     func glassCard(cornerRadius: CGFloat = 22, tint: Color? = nil, interactive: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if #available(macOS 26.0, *) {
-            let base: Glass = tint.map { Glass.regular.tint($0) } ?? Glass.regular
-            self.glassEffect(base.interactive(interactive), in: shape)
-        } else {
-            self
-                .background(.ultraThinMaterial, in: shape)
-                .background((tint ?? .clear).opacity(0.5), in: shape)
-                .overlay(shape.strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-        }
+        modifier(GlassCardModifier(cornerRadius: cornerRadius, tint: tint, interactive: interactive))
     }
 
     /// Botão de vidro. `prominent` deixa amarelo (ação principal).
@@ -62,8 +112,33 @@ extension View {
     }
 }
 
+struct GlassCardModifier: ViewModifier {
+    let cornerRadius: CGFloat
+    let tint: Color?
+    let interactive: Bool
+    @ObservedObject private var appearance = Appearance.shared
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        let settings = appearance.settings
+        let shape = RoundedRectangle(cornerRadius: cornerRadius * CGFloat(settings.cornerScale), style: .continuous)
+        let effectiveTint: Color? = tint ?? (settings.glassTint > 0 ? settings.accent.color.opacity(settings.glassTint) : nil)
+        if #available(macOS 26.0, *) {
+            let kind: Glass = settings.glass == .clear ? Glass.clear : Glass.regular
+            let base: Glass = effectiveTint.map { kind.tint($0) } ?? kind
+            content.glassEffect(base.interactive(interactive), in: shape)
+        } else {
+            content
+                .background(settings.glass == .clear ? AnyShapeStyle(Material.ultraThinMaterial) : AnyShapeStyle(Material.thinMaterial), in: shape)
+                .background((effectiveTint ?? .clear).opacity(0.5), in: shape)
+                .overlay(shape.strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        }
+    }
+}
+
 struct GlassButtonModifier: ViewModifier {
     let prominent: Bool
+    @ObservedObject private var appearance = Appearance.shared
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -72,7 +147,7 @@ struct GlassButtonModifier: ViewModifier {
                 content
                     .buttonStyle(.glassProminent)
                     .tint(Theme.yellow)
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(Theme.onAccent)
             } else {
                 content
                     .buttonStyle(.glass)
@@ -108,7 +183,7 @@ struct FallbackGlassButtonStyle: ButtonStyle {
         configuration.label
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
-            .foregroundStyle(prominent ? Color.black : Color.white)
+            .foregroundStyle(prominent ? Theme.onAccent : Color.white)
             .background {
                 if prominent {
                     Capsule().fill(Theme.yellow)

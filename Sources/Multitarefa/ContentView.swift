@@ -20,7 +20,7 @@ struct ContentView: View {
     @EnvironmentObject var store: TaskStore
     @EnvironmentObject var notes: NotesStore
     @ObservedObject private var updater = Updater.shared
-    @State private var tab: Tab = .queue
+    @ObservedObject private var appearance = Appearance.shared
 
     var body: some View {
         ZStack {
@@ -36,8 +36,8 @@ struct ContentView: View {
                     ScrollView {
                         VStack(spacing: 16) {
                             HeroCard()
-                            TabBar(tab: $tab)
-                            switch tab {
+                            TabBar(tab: $store.tab)
+                            switch store.tab {
                             case .queue: QueueSection()
                             case .scheduled: ScheduledSection()
                             case .archived: ArchivedSection()
@@ -57,11 +57,14 @@ struct ContentView: View {
                 }
             }
         }
+        .id(appearance.revision)
+        .fontDesign(appearance.fontDesign)
         .preferredColorScheme(.dark)
         .sheet(item: $store.editing) { target in
             EditTaskView(taskID: target.id)
                 .environmentObject(store)
                 .environmentObject(notes)
+                .fontDesign(appearance.fontDesign)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             notes.saveNow()
@@ -465,9 +468,9 @@ struct TabBar: View {
                             .monospacedDigit()
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
-                            .background((tab == t ? Color.black : Color.white).opacity(0.12), in: Capsule())
+                            .background((tab == t ? Theme.onAccent : Color.white).opacity(0.12), in: Capsule())
                     }
-                    .foregroundStyle(tab == t ? Color.black : Color.white.opacity(0.8))
+                    .foregroundStyle(tab == t ? Theme.onAccent : Color.white.opacity(0.8))
                     .padding(.horizontal, 11)
                     .padding(.vertical, 7)
                     .background {
