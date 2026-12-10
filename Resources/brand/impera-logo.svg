@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="120" viewBox="0 0 430 120"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".45" stop-color="#E8B32A"/><stop offset=".7" stop-color="#B8841A"/><stop offset="1" stop-color="#F2CC5B"/></linearGradient><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".55" stop-color="#E8B32A"/><stop offset="1" stop-color="#C9921E"/></linearGradient></defs>
+<g transform="translate(-14,-4) scale(0.72)" fill="url(#g)">
+<path d="M100 14 L119 68 L100 116 L81 68 Z"/>
+<path d="M92 116 L62 74 L30 84 L36 112 L52 106 L47 94 L62 90 L84 116 Z"/>
+<path d="M108 116 L138 74 L170 84 L164 112 L148 106 L153 94 L138 90 L116 116 Z"/>
+<rect x="66" y="119" width="68" height="9"/>
+<path d="M93 132 L107 132 L100 164 Z"/>
+<path d="M87 132 L64 152 L79 132 Z"/>
+<path d="M113 132 L136 152 L121 132 Z"/>
+</g>
+<text x="138" y="66" font-family="Montserrat" font-weight="800" font-size="44" letter-spacing="7" fill="#F5F0E6">IMPERA</text>
+<text x="140" y="96" font-family="Montserrat" font-weight="600" font-size="16.5" letter-spacing="11.2" fill="url(#t)">SERVICES</text></svg>
