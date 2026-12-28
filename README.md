@@ -31,6 +31,7 @@ Aplicativo para macOS da **Impera Services** que organiza o trabalho em várias 
 - **Notas vinculadas a tarefas:** vincule a ficha de um cliente às tarefas relacionadas e acesse-a diretamente pelo cartão da tarefa.
 - **Tags:** crie tags com cores, classifique as tarefas e encontre-as rapidamente pela tela de Tags, com busca por título ou anotação.
 - **Lixeira:** as tarefas excluídas permanecem na Lixeira por 5 dias e podem ser recuperadas nesse período. Depois disso, são excluídas definitivamente.
+- **Pomodoro:** aba independente das tarefas, com fases de foco, pausa curta e pausa longa, duração configurável, ciclos até a pausa longa, início automático opcional, campo de intenção, som e notificação ao fim de cada fase, e estatísticas do dia e dos últimos 7 dias. Pode funcionar ao mesmo tempo que o cronômetro das tarefas.
 - **Aparência personalizável:** nove temas prontos, botão "Surpreenda-me", troca automática diária de tema e ajustes de cor de destaque, cor e estilo do fundo (manchas, gradiente, malha de cores, aurora animada ou sólido), texturas (granulado, pontos, grade, linhas e linho), tipo de vidro, arredondamento dos cantos e fonte.
 - **Barra de menus:** o tempo restante permanece visível na barra de menus. Fechar a janela não interrompe o cronômetro.
 - **Atualização automática:** em Configurações (⚙ ou ⌘,), o botão **Buscar atualização** baixa e instala a versão mais recente publicada no GitHub.
@@ -46,7 +47,8 @@ Aplicativo para macOS da **Impera Services** que organiza o trabalho em várias 
 | ⌘ E | Editar a tarefa atual |
 | ⌘ . | Silenciar o alarme |
 | ⌘ , | Configurações |
-| ⌘ 1 / ⌘ 2 / ⌘ 3 | Tarefas / Notas / Tags |
+| ⌘ 1 / ⌘ 2 / ⌘ 3 / ⌘ 4 | Tarefas / Notas / Tags / Pomodoro |
+| ⇧ ⌘ Espaço | Iniciar ou pausar o Pomodoro (na aba Pomodoro) |
 | ⌘ N | Nova nota |
 | ⌥ ⌘ N | Nova ficha de cliente |
 | ⌘ B / ⌘ I | Negrito / itálico (no editor de notas) |
@@ -62,6 +64,6 @@ Aplicativo para macOS da **Impera Services** que organiza o trabalho em várias 
 
 ## Compilação
 
-Sempre que o código é alterado na branch `main`, o GitHub Actions compila o aplicativo em um Mac na nuvem (`scripts/build-app.sh`) e publica o DMG em **Releases → latest**. O andamento pode ser acompanhado na aba **Actions**.
+Sempre que o código é alterado na branch `main`, o GitHub Actions compila o aplicativo em um Mac na nuvem (macOS 15 com Xcode 26) (`scripts/build-app.sh`) e publica o DMG em **Releases → latest**. O andamento pode ser acompanhado na aba **Actions**.
 
 A duração padrão das rodadas é definida em `defaultDuration`, no arquivo `Sources/Multitarefa/TaskStore.swift`. A versão do aplicativo é composta pelo conteúdo do arquivo `VERSION` seguido do número da compilação.

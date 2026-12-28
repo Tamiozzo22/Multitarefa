@@ -46,6 +46,7 @@ Este arquivo reúne tudo o que um assistente precisa para dar continuidade ao pr
 | `MarkdownEditor.swift` | Editor Markdown visual sobre `NSTextView` (estilo aplicado ao digitar, checklists clicáveis, links, continuação de listas) e `EditorController` da barra de formatação. |
 | `NotesView.swift` | Tela de Notas em três colunas (barra lateral, lista, editor). |
 | `SettingsView.swift` | Configurações: Aparência e Atualizações. |
+| `Pomodoro.swift` | `PomodoroStore` (fases, ciclos, estatísticas por dia em `UserDefaults`, chaves `pomodoro.*`) e a tela `PomodoroView`. Totalmente independente das tarefas. |
 
 ### Pontos técnicos importantes
 
@@ -54,16 +55,17 @@ Este arquivo reúne tudo o que um assistente precisa para dar continuidade ao pr
 - **Agendadas:** sem horário, entram na fila à 0h do dia; com horário, na hora exata, com notificação. Verificação a cada 15 s.
 - **Lixeiras** (tarefas e notas): retenção de 5 dias, depois exclusão definitiva automática.
 - **Tags** são compartilhadas entre tarefas e notas (ficam no `TaskStore`).
+- **Pomodoro** é independente das tarefas (pedido explícito do usuário): cronômetro próprio baseado em data de término (resiste à suspensão do Mac), pode rodar junto com o cronômetro das tarefas; a barra de menus mostra os dois quando ambos estão ativos.
 
 ## Compilação, versões e publicação
 
 - `scripts/build-app.sh` compila universal (arm64 + x86_64), monta o `.app`, aplica versão, ícone e logo, assina ad hoc, gera `dist/Multitarefa.dmg` (com atalho para Aplicativos) e `dist/version.json`.
 - **Versão** = conteúdo do arquivo `VERSION` + número da execução do GitHub Actions (ex.: `2.4.16`). O atualizador compara apenas o número da compilação (`build`).
-- `.github/workflows/build.yml`: executa em **`macos-26`** a cada push na `main` (e por `workflow_dispatch`). A publicação só ocorre na `main`: apaga e recria o release **`latest`** com `Multitarefa.dmg` e `version.json`, mantendo o link de download fixo.
+- `.github/workflows/build.yml`: executa em **`macos-15` com o Xcode 26 mais recente selecionado** (mesmo SDK do macOS 26, com Liquid Glass) a cada push na `main` (e por `workflow_dispatch`). A publicação só ocorre na `main`: apaga e recria o release **`latest`** com `Multitarefa.dmg` e `version.json`, mantendo o link de download fixo.
 - **Fluxo usado em todas as versões:** criar uma branch (`v7`, `v8`…), enviar, disparar o workflow nela para testar a compilação (`gh api -X POST repos/Tamiozzo22/Multitarefa/actions/workflows/build.yml/dispatches -f ref=<branch>`), conferir que não há `error:` nem `warning:` no log, então fazer merge *fast-forward* na `main` e enviar (gera o release).
 - Commits que não devem gerar release (documentação apenas) podem levar `[skip ci]` na mensagem.
 - **Cuidados conhecidos:**
-  - Os Macs do GitHub às vezes ficam indisponíveis ("capacity constraints"); a execução é cancelada sem erro de código. Basta executar novamente.
+  - Os executores `macos-26` do GitHub ficavam frequentemente indisponíveis ("capacity constraints"), cancelando a execução sem erro de código. Por isso, desde a versão 2.5 o workflow usa `macos-15` com Xcode 26. Se ocorrer cancelamento por capacidade, basta executar novamente.
   - A exclusão de branches remotas foi bloqueada (HTTP 403) pela integração; branches antigas (`v2` a `v6`) permanecem no repositório sem prejuízo.
   - Commits devem ser feitos como `Tamiozzo22 <Tamiozzo22@users.noreply.github.com>`.
 
@@ -80,9 +82,9 @@ Este arquivo reúne tudo o que um assistente precisa para dar continuidade ao pr
 - **Cor padrão do aplicativo:** âmbar fosco `#D99A2B` (o usuário rejeitou o amarelo forte por parecer "neon"). Fundo escuro.
 - **Botão de download do README:** `Resources/download-button.svg`, escuro com borda dourada.
 
-## Funcionalidades atuais (versão 2.4)
+## Funcionalidades atuais (versão 2.5)
 
-Tarefas em rodadas (10 min por padrão, ajustável por tarefa), troca manual com alarme persistente, "onde parei" antes da troca, iniciar qualquer tarefa da fila, subtarefas com progresso, notas por tarefa com data e hora, edição durante a execução, tarefas agendadas (data e horário opcional), arquivadas, histórico com tempo total, tags com cores, lixeira de 5 dias, barra de menus, notificações, atalhos de teclado, área de Notas (Markdown visual, pastas e subpastas, tags, fixadas, busca, `[[links]]`, "Mencionada em", modelos de cliente/reunião/checklist, exportação .md, vínculo com tarefas), aparência personalizável (9 temas, aleatório, troca diária, cor de destaque, fundo, estilo, textura, vidro, cantos, fonte) e atualização automática.
+Tarefas em rodadas (10 min por padrão, ajustável por tarefa), troca manual com alarme persistente, "onde parei" antes da troca, iniciar qualquer tarefa da fila, subtarefas com progresso, notas por tarefa com data e hora, edição durante a execução, tarefas agendadas (data e horário opcional), arquivadas, histórico com tempo total, tags com cores, lixeira de 5 dias, barra de menus, notificações, atalhos de teclado, área de Notas (Markdown visual, pastas e subpastas, tags, fixadas, busca, `[[links]]`, "Mencionada em", modelos de cliente/reunião/checklist, exportação .md, vínculo com tarefas), aparência personalizável (9 temas, aleatório, troca diária, cor de destaque, fundo, estilo, textura, vidro, cantos, fonte), aba Pomodoro independente (foco, pausas, ciclos, estatísticas de 7 dias) e atualização automática.
 
 ## Ideias pendentes e sugestões já oferecidas
 
