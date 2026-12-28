@@ -54,6 +54,8 @@ struct ContentView: View {
                     TagsView()
                 case .notes:
                     NotesView()
+                case .pomodoro:
+                    PomodoroView()
                 }
             }
         }
@@ -88,7 +90,7 @@ struct TopBar: View {
             Rectangle()
                 .fill(Theme.hairline)
                 .frame(width: 1, height: 22)
-            Text(store.page == .tags ? "Tags" : (store.page == .notes ? "Notas" : "Multitarefa"))
+            Text(pageTitle)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
@@ -105,6 +107,7 @@ struct TopBar: View {
                     }
                     PageButton(page: .tasks, icon: "checklist", help: "Tarefas")
                     PageButton(page: .notes, icon: "note.text", help: "Notas")
+                    PageButton(page: .pomodoro, icon: "leaf", help: "Pomodoro")
                     PageButton(page: .tags, icon: "tag", help: "Tags")
 
                     Button {
@@ -123,6 +126,17 @@ struct TopBar: View {
         .padding(.trailing, 8)
         .padding(.vertical, 8)
         .glassCard(cornerRadius: 26)
+    }
+}
+
+extension TopBar {
+    var pageTitle: String {
+        switch store.page {
+        case .tasks: return "Multitarefa"
+        case .tags: return "Tags"
+        case .notes: return "Notas"
+        case .pomodoro: return "Pomodoro"
+        }
     }
 }
 

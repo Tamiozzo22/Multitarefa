@@ -35,6 +35,12 @@ enum Sound {
     }
 
     /// Aviso suave de 1 minuto.
+    /// Som de fim de fase do Pomodoro: toca duas vezes.
+    static func phaseEnd() {
+        play("Glass")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { play("Glass") }
+    }
+
     static func warning() {
         play("Tink")
     }

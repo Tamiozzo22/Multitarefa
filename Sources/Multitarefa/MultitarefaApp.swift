@@ -35,12 +35,14 @@ struct MultitarefaApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = TaskStore()
     @StateObject private var notes = NotesStore()
+    @StateObject private var pomodoro = PomodoroStore()
 
     var body: some Scene {
         Window("Multitarefa", id: "main") {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(notes)
+                .environmentObject(pomodoro)
                 .frame(minWidth: 900, minHeight: 680)
         }
         .windowStyle(.hiddenTitleBar)
@@ -69,6 +71,8 @@ struct MultitarefaApp: App {
                     .keyboardShortcut("2", modifiers: .command)
                 Button("Tags") { store.page = .tags }
                     .keyboardShortcut("3", modifiers: .command)
+                Button("Pomodoro") { store.page = .pomodoro }
+                    .keyboardShortcut("4", modifiers: .command)
             }
             CommandMenu("Tarefas") {
                 Button("Iniciar ou pausar") { store.toggleRunning() }
@@ -90,19 +94,27 @@ struct MultitarefaApp: App {
             MenuBarContent()
                 .environmentObject(store)
                 .environmentObject(notes)
+                .environmentObject(pomodoro)
         } label: {
-            MenuBarLabel(store: store)
+            MenuBarLabel(store: store, pomodoro: pomodoro)
         }
     }
 }
 
 struct MenuBarLabel: View {
     @ObservedObject var store: TaskStore
+    @ObservedObject var pomodoro: PomodoroStore
 
     var body: some View {
         let icon = store.isTimeUp ? "bell.fill" : (store.isRunning ? "timer" : "pause.circle")
-        if store.current == nil {
+        if store.current == nil && !pomodoro.isRunning {
             Image(systemName: "timer")
+        } else if store.current == nil {
+            Text("\(Image(systemName: "leaf")) \(pomodoro.menuBarText)")
+                .monospacedDigit()
+        } else if pomodoro.isRunning {
+            Text("\(Image(systemName: icon)) \(store.menuBarText)  \(Image(systemName: "leaf")) \(pomodoro.menuBarText)")
+                .monospacedDigit()
         } else {
             Text("\(Image(systemName: icon)) \(store.menuBarText)")
                 .monospacedDigit()
@@ -112,6 +124,7 @@ struct MenuBarLabel: View {
 
 struct MenuBarContent: View {
     @EnvironmentObject var store: TaskStore
+    @EnvironmentObject var pomodoro: PomodoroStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -137,6 +150,10 @@ struct MenuBarContent: View {
             Divider()
             Button("Silenciar alarme") { store.stopAlarm() }
         }
+        Divider()
+        Text("Pomodoro: \(pomodoro.phase.label) · \(Format.clock(pomodoro.remaining))")
+        Button(pomodoro.isRunning ? "Pausar o Pomodoro" : "Iniciar o Pomodoro") { pomodoro.toggle() }
+        Button("Pular fase do Pomodoro") { pomodoro.skip() }
         Divider()
         Button("Abrir janela") { openMain() }
         Button("Sair do Multitarefa") { NSApp.terminate(nil) }
